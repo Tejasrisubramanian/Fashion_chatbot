@@ -1,37 +1,36 @@
-from .db import SessionLocal
-from .models import Product
-from sentence_transformers import SentenceTransformer
+# backend/app/rag.py
+
+from app.models import Product
+from app.db import SessionLocal
 import chromadb
+from chromadb.config import Settings as ChromaSettings
+
+# Initialize Chroma client
+chroma_client = chromadb.PersistentClient(path="./chroma_data")
 
 def reindex_products(db):
-    """
-    Create embeddings for all products and store in Chroma DB
-    """
-    print("🔹 Reindexing products in Chroma DB...")
-    
-    # Chroma client
-    from fastapi import FastAPI
-    app = FastAPI()
-    client = chromadb.PersistentClient(path="/app/chroma_data")
+    """Reindex all products into Chroma for semantic search"""
     collection_name = "products"
-    if collection_name not in [c.name for c in client.list_collections()]:
-        collection = client.create_collection(name=collection_name)
-    else:
-        collection = client.get_collection(name=collection_name)
+    
+    # Check if collection exists
+    try:
+        collection = chroma_client.get_collection(collection_name)
+    except:
+        collection = chroma_client.create_collection(name=collection_name)
 
-    # Load products from DB
+    # Clear existing entries
+    collection.delete(where={})
+
+    # Add products to Chroma
     products = db.query(Product).all()
-    
-    # Use a sentence transformer for embeddings
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-    
-    for p in products:
-        text = f"{p.name}. {p.category}. {p.description or ''}"
-        embedding = model.encode(text).tolist()
-        # Add to Chroma DB
+    for product in products:
         collection.add(
-            ids=[str(p.product_id)],
-            metadatas=[{"name": p.name, "category": p.category}],
-            embeddings=[embedding]
+            ids=[product.id],
+            metadatas=[{
+                "name": product.name,
+                "category": product.category,
+                "price": product.price,
+                "stock_qty": product.stock_qty
+            }],
+            documents=[f"{product.name} - {product.category} - ₹{product.price}"]
         )
-    print(f"✅ Reindexed {len(products)} products")
