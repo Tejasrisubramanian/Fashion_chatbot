@@ -1,37 +1,50 @@
+# backend/app/llm.py
+
 import os
 import requests
-from .config import settings
+from app.config import settings
+from app.rag import chroma_client
 
-OPENROUTER_API_KEY = settings.OPENROUTER_API_KEY
-MODEL = settings.OPENROUTER_MODEL
+class LLMClient:
+    """Simple LLM + RAG client for Fashion Chatbot"""
 
-if not OPENROUTER_API_KEY:
-    print("⚠️ OPENROUTER_API_KEY not set. LLM requests will fail.")
+    def __init__(self, api_key=None, model=None):
+        self.api_key = api_key or settings.OPENROUTER_API_KEY
+        self.model = model or settings.OPENROUTER_MODEL
+        self.headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
 
-def query_llm(prompt: str, max_tokens: int = 200) -> str:
-    """
-    Query Openrouter LLM with a prompt.
-    """
-    if not OPENROUTER_API_KEY:
-        return "LLM API key not configured."
+    def query(self, user_msg, top_k=3):
+        """
+        Perform RAG search + LLM completion
+        Returns LLM response as a string
+        """
+        # Step 1: Retrieve relevant products from Chroma
+        try:
+            collection = chroma_client.get_collection("products")
+            results = collection.query(
+                query_texts=[user_msg],
+                n_results=top_k
+            )
+            retrieved_docs = [d for d in results['documents'][0]] if results['documents'] else []
+        except Exception as e:
+            retrieved_docs = []
+            print("Chroma query failed:", e)
 
-    url = f"https://api.openrouter.ai/v1/completions"
-    headers = {
-        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": MODEL,
-        "prompt": prompt,
-        "max_tokens": max_tokens,
-        "temperature": 0.7
-    }
+        context_text = "\n".join(retrieved_docs) if retrieved_docs else "No specific product matches."
 
-    try:
-        response = requests.post(url, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        return data.get("choices", [{}])[0].get("text", "")
-    except Exception as e:
-        print("LLM request failed:", e)
-        return "LLM request failed."
+        # Step 2: Query LLM API
+        payload = {
+            "model": self.model,
+            "input": f"User: {user_msg}\nContext: {context_text}\nAssistant:",
+        }
+        try:
+            response = requests.post("https://api.openrouter.ai/v1/completions", json=payload, headers=self.headers)
+            response.raise_for_status()
+            answer = response.json()["completion"]
+        except Exception as e:
+            answer = f"Sorry, I couldn't process your request: {e}"
+
+        return answer
+
+# Instantiate global client
+llm_client = LLMClient()
