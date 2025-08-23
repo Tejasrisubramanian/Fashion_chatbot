@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env/
+
+# Editor
+.vscode/
+
+# Databases / vector indexes
+*.sqlite
+*.sqlite3
+chroma/
+chroma_db/
+.chroma/
+
+# OS
+.DS_Store
+Thumbs.db
