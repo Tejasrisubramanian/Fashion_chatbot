@@ -25,7 +25,7 @@ cur.execute("""
     WHERE table_schema='public'
 """)
 tables = [row[0] for row in cur.fetchall()]
-print(f"📌 Found tables: {tables}")
+print(f" Found tables: {tables}")
 
 # 3. Initialize embedding model
 model = SentenceTransformer("all-MiniLM-L6-v2")
@@ -40,10 +40,10 @@ collection = chroma_client.get_or_create_collection(
 
 # 5. Loop through all tables and insert into Chroma
 for table_name in tables:
-    print(f"\n🔍 Processing table: {table_name}")
+    print(f"\n Processing table: {table_name}")
     
     df = pd.read_sql(f"SELECT * FROM {table_name};", conn)
-    print(f"✅ {len(df)} rows fetched from {table_name}")
+    print(f" {len(df)} rows fetched from {table_name}")
     
     # Convert each row into text
     for idx, row in df.iterrows():
@@ -56,6 +56,7 @@ for table_name in tables:
             metadatas={"table": table_name}
         )
 
-print("\n🎉 All tables stored in Chroma successfully!")
+print("\n All tables stored in Chroma successfully!")
 
 conn.close()
+
