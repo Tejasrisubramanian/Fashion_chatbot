@@ -13,10 +13,6 @@ client = chromadb.PersistentClient(
     )
 )
 
-# --- 🔹 If you want Postgres backend (new way) ---
-# Use Postgres connection with SQLAlchemy in code
-# (currently Chroma does not allow Postgres directly from CLI)
-
 collection = client.get_or_create_collection("test_collection")
 
 collection.add(
@@ -30,3 +26,4 @@ results = collection.query(
 )
 
 print("Query Results:", results)
+
