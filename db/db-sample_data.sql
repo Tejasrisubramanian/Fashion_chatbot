@@ -50,12 +50,3 @@ INSERT INTO User_Preferences (preference_id, user_id, style_preferences, size, c
 (gen_random_uuid(), (SELECT user_id FROM Users OFFSET 4 LIMIT 1), 'Streetwear', 'XL', 'Black, Green'),
 (gen_random_uuid(), (SELECT user_id FROM Users OFFSET 5 LIMIT 1), 'Ethnic Wear', 'L', 'Yellow, White');
 
-
---Chat Logs--
-INSERT INTO Chat_Logs (log_id, user_id, message, sender, timestamp) VALUES
-(gen_random_uuid(), (SELECT user_id FROM Users LIMIT 1), 'Hello, I need help with my order.', 'user', now()),
-(gen_random_uuid(), (SELECT user_id FROM Users OFFSET 1 LIMIT 1), 'Sure, I can assist you with that.', 'bot', now()),
-(gen_random_uuid(), (SELECT user_id FROM Users OFFSET 2 LIMIT 1), 'Do you have discounts on sneakers?', 'user', now()),
-(gen_random_uuid(), (SELECT user_id FROM Users OFFSET 3 LIMIT 1), 'Yes, 20% off this week.', 'bot', now()),
-(gen_random_uuid(), (SELECT user_id FROM Users OFFSET 4 LIMIT 1), 'I want to buy a jacket.', 'user', now()),
-(gen_random_uuid(), (SELECT user_id FROM Users OFFSET 5 LIMIT 1), 'Jacket added to your cart.', 'bot', now());
