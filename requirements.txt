@@ -1,3 +1,4 @@
+
 fastapi==0.110.0
 uvicorn[standard]==0.29.0
 
@@ -11,4 +12,11 @@ passlib[bcrypt]==1.7.4
 
 # Data validation
 pydantic[email]==2.7.1
+
+
+pandas
+psycopg2-binary
+chromadb
+sentence-transformers
+python-dotenv
 
