@@ -4,10 +4,6 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Virtual env
-venv/
-.env/
-
 # Editor
 .vscode/
 
@@ -21,3 +17,4 @@ chroma_db/
 # OS
 .DS_Store
 Thumbs.db
+
