@@ -1,12 +1,16 @@
---Users--
+-- Enable pgcrypto (only once per database)--
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- Users --
 INSERT INTO Users(name,email,password,phone_number)
 VALUES
-('Kope Krissnan','KopeKrissnan.P@cybersecurity-nxxt.com','9865898943Kk',9865898943),
-('Surya','Surya.C@cybersecurity-nxxt.com','8870752656S',8870752656),
-('Teja Seri','TejaSri.S@cybersecurity-nxxt.com','6380903342Ts',6380903342),
-('Asheatha Maris','Ashwatha.M@cybersecurity-nxxt.com','8667873081Am',8667873081),
-('Thrisha','Thrisha.S@cybersecurity-nxxt.com','7904903123T',7904903123),
-('Srinithy','Srinithy.A@cybersecurity-nxxt.com','9361815602Sn',9361815602);
+('Kope Krissnan','KopeKrissnan.P@cybersecurity-nxxt.com',crypt('9865898943Kk', gen_salt('bf')),9865898943),
+('Surya','Surya.C@cybersecurity-nxxt.com',crypt('8870752656S', gen_salt('bf')),8870752656),
+('Teja Sri','TejaSri.S@cybersecurity-nxxt.com',crypt('6380903342Ts', gen_salt('bf')),6380903342),
+('Ashwatha Maris','Ashwatha.M@cybersecurity-nxxt.com',crypt('8667873081Am', gen_salt('bf')),8667873081),
+('Thrisha','Thrisha.S@cybersecurity-nxxt.com',crypt('7904903123T', gen_salt('bf')),7904903123),
+('Srinithy','Srinithy.A@cybersecurity-nxxt.com',crypt('9361815602Sn', gen_salt('bf')),9361815602);
+
 
 --Products--
 INSERT INTO Products (product_id, name, category, price, stock_qty, description, image_url, created_at, updated_at) VALUES
