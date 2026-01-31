@@ -8,6 +8,7 @@ from Backend.routes import auth, products, orders, chat, semantic
 # Initialize FastAPI app
 app = FastAPI(title="Fashion E-Commerce Chatbot Backend")
 
+
 # CORS settings (frontend allowed origins)
 origins = [
     "http://localhost:5173",
@@ -36,3 +37,4 @@ app.include_router(products.router)
 app.include_router(orders.router)
 app.include_router(chat.router)
 app.include_router(semantic.router)
+

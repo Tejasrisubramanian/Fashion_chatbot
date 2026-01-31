@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "ecom-chatbot",
+			"path": "."
+		},
+		{
+			"name": "frontendchatbot",
+			"path": "../../Documents/frontendchatbot"
+		}
+	],
+	"settings": {}
+}
